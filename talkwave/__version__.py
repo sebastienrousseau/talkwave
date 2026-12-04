@@ -14,7 +14,7 @@
 # limitations under the License.
 
 __author__ = "Sebastien Rousseau"
-__author_email__ = "sebastian.rousseau@gmail.com"
+__author_email__ = "sebastienrousseau@users.noreply.github.com"
 __copyright__ = "Copyright (C) 2023 Sebastien Rousseau."
 __description__ = "An AI chatbot for developers written in Python."
 __license__ = "Apache License, Version 2.0."
