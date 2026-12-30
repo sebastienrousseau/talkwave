@@ -1,9 +1,9 @@
-<html lang="en">
+<!DOCTYPE html>
+<html lang="{{ lang }}">
    <head>
-      <!-- Required meta tags -->
       <meta charset="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
-      <title>TalkWave - An OpenAI Virtual Developer Bot</title>
+      <title>{{ t["page_title"] }}</title>
       <link rel="icon" href="../favicon.ico" />
       <meta name="theme-color" content="#e82440" />
       <link
@@ -13,27 +13,25 @@
          crossorigin="anonymous"
          />
       <style>
-.wrap-code {
-    white-space: pre-wrap; /* Enables text wrapping */
-    word-wrap: break-word; /* Allows long words to break onto the next line */
-}
-</style>
-      <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
-      <script
-         src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js"
-         integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V"
-         crossorigin="anonymous"
-         ></script>
+         .wrap-code {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+         }
+         .chat-history-box {
+            max-height: 460px;
+            overflow-y: auto;
+         }
+      </style>
    </head>
-   <body>
-      <!--Header-->
-      <header
-         class="bd-header bg-dark py-3 d-flex align-items-stretch border-bottom border-dark"
-         >
-         <div class="container-fluid d-flex align-items-center">
+   <body class="bg-light">
+      <a class="visually-hidden-focusable p-2 bg-dark text-white" href="#main-content">
+         {{ t["skip_to_content"] }}
+      </a>
+      <header class="bg-dark py-3 border-bottom border-dark">
+         <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
             <a
-               href="/"
-               class="d-flex align-items-center mb-3 mb-lg-0 me-lg-auto text-white text-decoration-none"
+               href="/?lang={{ lang }}"
+               class="d-flex align-items-center text-white text-decoration-none"
                title="TalkWave"
                >
                <h1 class="d-flex align-items-center fs-4 text-white mb-0">
@@ -47,232 +45,329 @@
                   TalkWave
                </h1>
             </a>
-         </div>
-         <div class="container d-flex flex-wrap justify-content-end">
-            <nav class="d-flex align-items-center">
-               <a
-                  class="me-2 text-white align-items-center mb-0 text-decoration-none"
-                  href="/"
-                  >Home</a
-                  >
-               <!-- a class="me-2 text-white align-items-center mb-0 text-decoration-none" href="/log">Log</a -->
+            <nav class="d-flex align-items-center gap-3" aria-label="{{ t['nav_label'] }}">
+               <a class="text-white text-decoration-none" href="/?lang={{ lang }}">
+                  {{ t["home"] }}
+               </a>
+               <div class="btn-group btn-group-sm" role="group" aria-label="{{ t['language_label'] }}">
+                  {% for code in supported_languages %}
+                  <a
+                     href="/?lang={{ code }}"
+                     class="btn {% if code == lang %}btn-light{% else %}btn-outline-light{% endif %}"
+                     {% if code == lang %}aria-current="page"{% endif %}
+                     >{{ code|upper }}</a>
+                  {% endfor %}
+               </div>
             </nav>
          </div>
       </header>
-      <!--Main-->
-      <main>
-         <div class="container-fluid py-5">
-         <section class="p-5 mb-4 container bg-light text-dark rounded-3">
-            <div class="py-5">
-               <div class="col-lg-12">
-                  <h2 class="text-body-emphasis">Get the help you need.</h2>
-                  <em>Ask TalkWave anything about software development.</em>
-                  <img
-                     src="https://kura.pro/talkwave/images/titles/title-talkwave.svg"
-                     class="py-5"
-                     style="width: 100%; max-width: 900px"
-                     alt="TalkWave"
-                     />
-                  <p class="col-md-12 fs-4">
-                     TalkWave is an artificial intelligence virtual developer bot
-                     that assists you in your software development process. It
-                     interacts with you through natural language processing and
-                     provides you with the information, ideas, and resources you need
-                     to complete your project faster and easier.
-                  </p>
-                  <div class="container d-flex flex-wrap justify-content-end">
-                     <a class="btn btn-primary" href="" title="Start chat"
-                        >Start chat</a
-                        >
-                  </div>
-               </div>
-            </div>
+
+      <main id="main-content" class="container py-4">
+         <section class="p-4 p-md-5 mb-4 bg-white rounded-3 shadow-sm">
+            <h2 class="h3">{{ t["hero_heading"] }}</h2>
+            <p class="text-muted mb-3"><em>{{ t["hero_subtitle"] }}</em></p>
+            <img
+               src="https://kura.pro/talkwave/images/titles/title-talkwave.svg"
+               class="img-fluid my-3"
+               style="max-width: 720px"
+               alt="TalkWave"
+               />
+            <p class="fs-5 mb-3">{{ t["hero_body"] }}</p>
+            <a class="btn btn-primary" href="#prompt">{{ t["start_chat"] }}</a>
          </section>
-         <section class="p-5 mb-4 container bg-white rounded-3">
-            <div class="py-5">
-               <div class="col-lg-12">
-                  <h2 class="text-body-emphasis">New Chat</h2>
-                  <!--Form-->
-                  <!--Create a POST request that posts to this webpage the required fields of 'prompt','temperature','model','max-token'-->
-                  <form action="/" method="POST">
-                     <div class="mb-3">
-                        <label class="form-label" for="prompt">Enter your prompt:</label>
-                        <input
-                           class="form-control"
-                           type="text"
-                           id="prompt"
-                           name="prompt"
-                           placeholder="Enter a prompt here"
-                           required
-                           /><br /><br />
-                     </div>
-                     <div class="mb-3">
-                        <label class="form-label" for="model">Select a model:</label>
-                        <select id="model" name="model">
-                           <option value="1">gpt-3.5-turbo</option>
-                           <option value="2">text-davinci-002</option>
-                           <option value="3">text-curie-001</option>
-                           <option value="4">text-babbage-001</option>
-                           <option value="5">text-ada-001</option>
-                        </select
-                           >
-                        <br /><br />
-                     </div>
-                     <div class="mb-3">
-                        <label class="form-label" for="max_tokens"
-                           >Enter the maximum number of tokens:</label
-                           >
-                        <input
-                           class="form-control"
-                           type="number"
-                           id="max_tokens"
-                           name="max_tokens"
-                           value="50"
-                           min="1"
-                           max="2048"
-                           /><br /><br />
-                     </div>
-                     <div class="mb-3">
-                        <label class="form-label" for="temperature"
-                           >Enter the temperature:</label
-                           >
-                        <input
-                           class="form-control"
-                           type="number"
-                           id="temperature"
-                           name="temperature"
-                           value="0.5"
-                           step="0.1"
-                           min="0.1"
-                           max="1.0"
-                           /><br /><br />
-                     </div>
-                     <div class="mb-3">
-                        <label class="form-label" for="user_id">Enter the user ID:</label>
-                        <input
-                           class="form-control"
-                           type="text"
-                           id="user_id"
-                           name="user_id"
-                           value="example_user"
-                           /><br /><br />
-                     </div>
-                     <div class="mb-3">
-                        <label class="form-label" for="stop"
-                           >Enter the stop sequence:</label
-                           >
-                        <input
-                           class="form-control"
-                           type="text"
-                           id="stop"
-                           name="stop"
-                           value="."
-                           /><br /><br />
-                     </div>
-                     <div class="container d-flex flex-wrap justify-content-end">
-                        <input
-                           class="btn btn-primary"
-                           type="submit"
-                           value="Generate response"
-                           />
-                     </div>
-                  </form>
-               </div>
-            </div>
-         </section>
-         <section class="p-5 mb-4 container bg-white rounded-3">
-            <div class="py-5">
-            <div class="col-lg-12">
-            {% if response %}
-            <div class="container-fluid py-5">
-               <h2 class="text-body-emphasis">Chat messages</h2>
-               <div class="container-fluid">
-                  <div class="col-md-12 offset-md-12">
-                     <div class="d-flex flex-column">
-                        <div class="d-flex flex-row mb-4">
-                           <div class="p-2">
-                              <svg
-                                 xmlns="http://www.w3.org/2000/svg"
-                                 width="16"
-                                 height="16"
-                                 fill="currentColor"
-                                 class="bi bi-person-circle"
-                                 viewBox="0 0 16 16"
-                                 >
-                                 <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
-                                 <path
-                                    fill-rule="evenodd"
-                                    d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z"
-                                    />
-                              </svg>
-                           </div>
-                           <div class="p-2 ml-3">
-                              <div
-                                 class="rounded py-2 px-3"
-                                 style="background-color: #f4f4f4"
-                                 >
-                                 <p class="m-0">{{ prompt }}</p>
-                              </div>
-                           </div>
-                        </div>
-                        <div class="d-flex flex-row-reverse">
-                           <div class="p-2">
-                              <svg
-                                 xmlns="http://www.w3.org/2000/svg"
-                                 width="16"
-                                 height="16"
-                                 fill="currentColor"
-                                 class="bi bi-chat-dots"
-                                 viewBox="0 0 16 16"
-                                 >
-                                 <path
-                                    d="M5 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm4 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 1a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"
-                                    />
-                                 <path
-                                    d="m2.165 15.803.02-.004c1.83-.363 2.948-.842 3.468-1.105A9.06 9.06 0 0 0 8 15c4.418 0 8-3.134 8-7s-3.582-7-8-7-8 3.134-8 7c0 1.76.743 3.37 1.97 4.6a10.437 10.437 0 0 1-.524 2.318l-.003.011a10.722 10.722 0 0 1-.244.637c-.079.186.074.394.273.362a21.673 21.673 0 0 0 .693-.125zm.8-3.108a1 1 0 0 0-.287-.801C1.618 10.83 1 9.468 1 8c0-3.192 3.004-6 7-6s7 2.808 7 6c0 3.193-3.004 6-7 6a8.06 8.06 0 0 1-2.088-.272 1 1 0 0 0-.711.074c-.387.196-1.24.57-2.634.893a10.97 10.97 0 0 0 .398-2z"
-                                    />
-                              </svg>
-                           </div>
-                           <div class="p-2 mr-3">
-                              <div
-                                 class="rounded py-2 px-3"
-                                 style="background-color: #1f2937; color: #fff"
-                                 >
-                                 <pre class="wrap-code"><code>{{ response }}</code></pre>
-                              </div>
-                           </div>
-                        </div>
-                     </div>
-                  </div>
-               </div>
-            </div>
-         </section>
-         {% endif %}
-         <section class="p-5 mb-4 container rounded-3">
-            <div class="py-5">
-               <div class="col-lg-12">
-                  <!-- Add another form for continuing the conversation -->
-                  {% if response %}
-                  <div class="container-fluid py-5">
-                     <h2 class="text-body-emphasis">Continue the conversation</h2>
-                     <form action="/" method="POST">
+
+         <div class="row g-4">
+            <section class="col-12 col-lg-5" aria-labelledby="new-chat-heading">
+               <div class="card shadow-sm h-100">
+                  <div class="card-body p-4">
+                     <h2 id="new-chat-heading" class="h4 mb-3">{{ t["new_chat"] }}</h2>
+                     <form id="chat-form" action="/" method="POST">
+                        <input type="hidden" name="lang" value="{{ lang }}" />
                         <div class="mb-3">
-                           <label class="form-label" for="prompt">Enter your prompt:</label>
-                           <input class="form-control" type="text" id="prompt" name="prompt" required><br><br>
+                           <label class="form-label" for="prompt">{{ t["prompt_label"] }}</label>
+                           <input
+                              class="form-control"
+                              type="text"
+                              id="prompt"
+                              name="prompt"
+                              placeholder="{{ t['prompt_placeholder'] }}"
+                              required
+                              />
                         </div>
-                        <div class="container d-flex flex-wrap justify-content-end">
-                           <input class="btn btn-primary" type="submit" value="Send">
+                        <div class="row g-3">
+                           <div class="col-12 col-sm-6">
+                              <label class="form-label" for="model">{{ t["model_label"] }}</label>
+                              <select class="form-select" id="model" name="model">
+                                 <option value="1">gpt-3.5-turbo</option>
+                                 <option value="2">text-davinci-002</option>
+                                 <option value="3">text-curie-001</option>
+                                 <option value="4">text-babbage-001</option>
+                                 <option value="5">text-ada-001</option>
+                              </select>
+                           </div>
+                           <div class="col-12 col-sm-6">
+                              <label class="form-label" for="output_format">{{ t["output_format_label"] }}</label>
+                              <select class="form-select" id="output_format" name="output_format">
+                                 <option value="json" {% if output_format == "json" %}selected{% endif %}>JSON (.json)</option>
+                                 <option value="txt" {% if output_format in ("txt", "text") %}selected{% endif %}>Text (.txt)</option>
+                                 <option value="md" {% if output_format in ("md", "markdown") %}selected{% endif %}>Markdown (.md)</option>
+                                 <option value="csv" {% if output_format == "csv" %}selected{% endif %}>CSV (.csv)</option>
+                                 <option value="html" {% if output_format == "html" %}selected{% endif %}>HTML (.html)</option>
+                                 <option value="yaml" {% if output_format in ("yaml", "yml") %}selected{% endif %}>YAML (.yaml)</option>
+                              </select>
+                           </div>
+                           <div class="col-12 col-sm-6">
+                              <label class="form-label" for="max_tokens">{{ t["max_tokens_label"] }}</label>
+                              <input
+                                 class="form-control"
+                                 type="number"
+                                 id="max_tokens"
+                                 name="max_tokens"
+                                 value="50"
+                                 min="1"
+                                 max="2048"
+                                 />
+                           </div>
+                           <div class="col-12 col-sm-6">
+                              <label class="form-label" for="temperature">{{ t["temperature_label"] }}</label>
+                              <input
+                                 class="form-control"
+                                 type="number"
+                                 id="temperature"
+                                 name="temperature"
+                                 value="0.5"
+                                 step="0.1"
+                                 min="0.1"
+                                 max="1.0"
+                                 />
+                           </div>
+                           <div class="col-12 col-sm-6">
+                              <label class="form-label" for="user_id">{{ t["user_id_label"] }}</label>
+                              <input
+                                 class="form-control"
+                                 type="text"
+                                 id="user_id"
+                                 name="user_id"
+                                 value="{{ user_id or 'example_user' }}"
+                                 />
+                           </div>
+                           <div class="col-12 col-sm-6">
+                              <label class="form-label" for="stop">{{ t["stop_label"] }}</label>
+                              <input
+                                 class="form-control"
+                                 type="text"
+                                 id="stop"
+                                 name="stop"
+                                 value="."
+                                 />
+                           </div>
+                        </div>
+                        <div class="d-grid mt-4">
+                           <button id="submit-btn" class="btn btn-primary" type="submit">
+                              {{ t["submit_button"] }}
+                           </button>
                         </div>
                      </form>
+                     <div id="chat-error" class="alert alert-danger d-none mt-3 mb-0" role="alert"></div>
                   </div>
                </div>
-         </section>
-         {% endif %}
-         <footer class="pt-3 mt-4 text-body-secondary border-top">
-         Copyright &copy; TalkWave 2023. All rights reserved.
-         </footer>
-         </section>
+            </section>
+
+            <section class="col-12 col-lg-7" aria-labelledby="chat-history-heading">
+               <div class="card shadow-sm h-100">
+                  <div class="card-body p-4 d-flex flex-column">
+                     <h2 id="chat-history-heading" class="h4 mb-3">{{ t["chat_history"] }}</h2>
+                     <div
+                        id="chat-history"
+                        class="chat-history-box border rounded p-3 bg-light flex-grow-1"
+                        style="max-height: 460px; overflow-y: auto;"
+                        role="log"
+                        aria-live="polite"
+                        aria-label="{{ t['chat_history'] }}"
+                        tabindex="0"
+                        >
+                        {% if response %}
+                        <div class="mb-3">
+                           <div class="d-flex justify-content-between align-items-center small text-muted mb-1">
+                              <strong class="text-dark">{{ user_id }}</strong>
+                              <time datetime="{{ timestamp }}">{{ timestamp }}</time>
+                           </div>
+                           <div class="rounded p-3 bg-white border">
+                              <p class="m-0">{{ prompt }}</p>
+                           </div>
+                        </div>
+                        <div class="mb-3">
+                           <div class="d-flex justify-content-between align-items-center small text-muted mb-1">
+                              <strong class="text-primary">{{ t["assistant_name"] }}</strong>
+                              <time datetime="{{ timestamp }}">{{ timestamp }}</time>
+                           </div>
+                           <div class="rounded p-3 bg-dark text-white">
+                              <pre class="wrap-code mb-2"><code>{{ response }}</code></pre>
+                              <form action="/download" method="POST" class="d-inline">
+                                 <input type="hidden" name="prompt" value="{{ prompt }}" />
+                                 <input type="hidden" name="response" value="{{ response }}" />
+                                 <input type="hidden" name="user_id" value="{{ user_id }}" />
+                                 <input type="hidden" name="timestamp" value="{{ timestamp }}" />
+                                 <input type="hidden" name="output_format" value="{{ output_format or 'json' }}" />
+                                 <button type="submit" class="btn btn-sm btn-outline-light">
+                                    {{ t["download_button"] }} ({{ (output_format or 'json')|upper }})
+                                 </button>
+                              </form>
+                           </div>
+                        </div>
+                        {% else %}
+                        <p id="empty-history" class="text-muted mb-0">{{ t["empty_history"] }}</p>
+                        {% endif %}
+                     </div>
+                  </div>
+               </div>
+            </section>
          </div>
+
+         <footer class="pt-3 mt-4 text-muted border-top">
+            {{ t["footer_text"] }}
+         </footer>
       </main>
+
+      <script
+         src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js"
+         integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V"
+         crossorigin="anonymous"
+         ></script>
+      <script type="application/json" id="i18n-data">{{ t | tojson }}</script>
+      <script>
+         (function () {
+            const form = document.getElementById("chat-form");
+            const historyEl = document.getElementById("chat-history");
+            const submitBtn = document.getElementById("submit-btn");
+            const errorEl = document.getElementById("chat-error");
+            const promptInput = document.getElementById("prompt");
+            const formatSelect = document.getElementById("output_format");
+            const i18nNode = document.getElementById("i18n-data");
+            const t = i18nNode ? JSON.parse(i18nNode.textContent || "{}") : {};
+
+            if (!form || !historyEl || !submitBtn) {
+               return;
+            }
+
+            function appendMessage(senderLabel, senderClass, bodyText, timestamp, downloadMeta) {
+               const emptyEl = document.getElementById("empty-history");
+               if (emptyEl) {
+                  emptyEl.remove();
+               }
+
+               const wrapper = document.createElement("div");
+               wrapper.className = "mb-3";
+
+               const meta = document.createElement("div");
+               meta.className = "d-flex justify-content-between align-items-center small text-muted mb-1";
+
+               const author = document.createElement("strong");
+               author.className = senderClass;
+               author.textContent = senderLabel;
+
+               const timeEl = document.createElement("time");
+               timeEl.setAttribute("datetime", timestamp);
+               timeEl.textContent = timestamp;
+
+               meta.appendChild(author);
+               meta.appendChild(timeEl);
+               wrapper.appendChild(meta);
+
+               const bubble = document.createElement("div");
+               if (downloadMeta) {
+                  bubble.className = "rounded p-3 bg-dark text-white";
+                  const pre = document.createElement("pre");
+                  pre.className = "wrap-code mb-2";
+                  const code = document.createElement("code");
+                  code.textContent = bodyText;
+                  pre.appendChild(code);
+                  bubble.appendChild(pre);
+
+                  const dlBtn = document.createElement("button");
+                  dlBtn.type = "button";
+                  dlBtn.className = "btn btn-sm btn-outline-light";
+                  const selectedFmt = (formatSelect && formatSelect.value) || downloadMeta.output_format || "json";
+                  dlBtn.textContent = (t.download_button || "Download") + " (" + selectedFmt.toUpperCase() + ")";
+                  dlBtn.addEventListener("click", async function () {
+                     const activeFmt = (formatSelect && formatSelect.value) || downloadMeta.output_format || "json";
+                     const res = await fetch("/download", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                           prompt: downloadMeta.prompt,
+                           response: downloadMeta.response,
+                           user_id: downloadMeta.user_id,
+                           timestamp: downloadMeta.timestamp,
+                           output_format: activeFmt
+                        })
+                     });
+                     if (!res.ok) {
+                        return;
+                     }
+                     const blob = await res.blob();
+                     const url = URL.createObjectURL(blob);
+                     const link = document.createElement("a");
+                     link.href = url;
+                     link.download = "talkwave_response." + activeFmt;
+                     document.body.appendChild(link);
+                     link.click();
+                     link.remove();
+                     URL.revokeObjectURL(url);
+                  });
+                  bubble.appendChild(dlBtn);
+               } else {
+                  bubble.className = "rounded p-3 bg-white border";
+                  const p = document.createElement("p");
+                  p.className = "m-0";
+                  p.textContent = bodyText;
+                  bubble.appendChild(p);
+               }
+
+               wrapper.appendChild(bubble);
+               historyEl.appendChild(wrapper);
+               historyEl.scrollTop = historyEl.scrollHeight;
+            }
+
+            form.addEventListener("submit", async function (event) {
+               event.preventDefault();
+               if (errorEl) {
+                  errorEl.classList.add("d-none");
+                  errorEl.textContent = "";
+               }
+               submitBtn.disabled = true;
+               submitBtn.textContent = t.sending_button || "Generating...";
+
+               try {
+                  const res = await fetch("/", {
+                     method: "POST",
+                     headers: {
+                        "X-Requested-With": "XMLHttpRequest",
+                        "Accept": "application/json"
+                     },
+                     body: new FormData(form)
+                  });
+                  const data = await res.json();
+                  if (!res.ok || data.error || data.response === null) {
+                     throw new Error(data.error || t.error_request_failed || "Request failed.");
+                  }
+                  appendMessage(data.user_id, "text-dark", data.prompt, data.timestamp, null);
+                  appendMessage(t.assistant_name || "TalkWave", "text-primary", data.response, data.timestamp, data);
+                  if (promptInput) {
+                     promptInput.value = "";
+                     promptInput.focus();
+                  }
+               } catch (err) {
+                  if (errorEl) {
+                     errorEl.textContent = err && err.message ? err.message : (t.error_request_failed || "Request failed.");
+                     errorEl.classList.remove("d-none");
+                  }
+               } finally {
+                  submitBtn.disabled = false;
+                  submitBtn.textContent = t.submit_button || "Generate response";
+               }
+            });
+         })();
+      </script>
    </body>
 </html>
